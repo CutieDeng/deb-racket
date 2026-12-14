@@ -24,11 +24,16 @@ Options:
   --prefix PATH          Install prefix inside the package. Defaults to generated /usr.
   --deb-arch ARCH        amd64, x86_64, x64, arm64, or aarch64.
   --jobs N               Parallel jobs passed to make.
+  --reuse-build          Package from the source tree an earlier run left in
+                         the same --work-dir: keeps the compiled tree, so
+                         configure and make find their outputs; only the
+                         install root is rebuilt.
   --dry-run              Print checks and commands without writing outputs.
 USAGE
 }
 
 DRY_RUN=0
+REUSE_BUILD=0
 SOURCE_ARCHIVE=
 SOURCE_URL="$DEFAULT_SOURCE_URL"
 SOURCE_URL_EXPLICIT=0
@@ -53,6 +58,7 @@ while [ $# -gt 0 ]; do
     --prefix) [ $# -ge 2 ] || usage_error "missing value for --prefix"; PREFIX="$2"; shift 2 ;;
     --deb-arch) [ $# -ge 2 ] || usage_error "missing value for --deb-arch"; DEB_ARCH="$2"; shift 2 ;;
     --jobs) [ $# -ge 2 ] || usage_error "missing value for --jobs"; JOBS="$2"; shift 2 ;;
+    --reuse-build) REUSE_BUILD=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --help) usage; exit 0 ;;
     *) usage_error "unknown option: $1" ;;
@@ -96,12 +102,26 @@ printf 'DEB package name: %s\n' "$PACKAGE_NAME"
 printf 'Source archive: %s\n' "${SOURCE_ARCHIVE:-$SOURCE_URL}"
 printf 'DEB output: %s\n' "$ARTIFACT_DIR/$DEB_NAME"
 
+# --reuse-build: the earlier build records its settings here and a reuse
+# must match them, so a tree built for another prefix, system, arch or
+# source is never packaged
+REUSE_STAMP="$WORK_DIR/reuse-build.settings"
+REUSE_SETTINGS="system=$DEB_SYSTEM release=$DEB_RELEASE arch=$NORMALIZED_ARCH prefix=$PREFIX source=$(basename "$SOURCE_PATH")"
 if [ "$DRY_RUN" = 0 ]; then
-  reset_output_dir 0 "$SOURCE_WORK"
-  reset_output_dir 0 "$EXTRACT_ROOT"
+  if [ "$REUSE_BUILD" = 1 ]; then
+    [ -f "$REUSE_STAMP" ] || usage_error "--reuse-build needs an earlier successful build in $WORK_DIR"
+    [ "$(cat "$REUSE_STAMP")" = "$REUSE_SETTINGS" ] || usage_error "--reuse-build settings differ from the earlier build: $(cat "$REUSE_STAMP") vs $REUSE_SETTINGS"
+    [ -d "$EXTRACT_ROOT" ] || usage_error "--reuse-build needs the source tree of an earlier build in $WORK_DIR"
+  else
+    rm -f "$REUSE_STAMP"
+    reset_output_dir 0 "$SOURCE_WORK"
+    reset_output_dir 0 "$EXTRACT_ROOT"
+  fi
   reset_output_dir 0 "$STAGE_ROOT"
 fi
-prepare_source_archive "$DRY_RUN" "$SOURCE_ARCHIVE" "$SOURCE_URL" "$SOURCE_PATH"
+if [ "$REUSE_BUILD" = 0 ]; then
+  prepare_source_archive "$DRY_RUN" "$SOURCE_ARCHIVE" "$SOURCE_URL" "$SOURCE_PATH"
+fi
 
 if [ "$DRY_RUN" = 1 ]; then
   printf 'Would extract source archive into: %s\n' "$EXTRACT_ROOT"
@@ -112,7 +132,9 @@ if [ "$DRY_RUN" = 1 ]; then
   exit 0
 fi
 
-tar -xzf "$SOURCE_PATH" -C "$EXTRACT_ROOT"
+if [ "$REUSE_BUILD" = 0 ]; then
+  tar -xzf "$SOURCE_PATH" -C "$EXTRACT_ROOT"
+fi
 mapfile -t source_dirs < <(find "$EXTRACT_ROOT" -mindepth 1 -maxdepth 1 -type d | sort)
 if [ "${#source_dirs[@]}" -ne 1 ]; then
   printf 'Expected exactly one extracted source directory, got %s\n' "${#source_dirs[@]}" >&2
@@ -121,7 +143,8 @@ if [ "${#source_dirs[@]}" -ne 1 ]; then
 fi
 SOURCE_DIR="${source_dirs[0]}"
 
-sed -i 's|))$|) (default-scope . "installation") (compiled-file-cache-roots . (user system)) (compiled-file-system-cache-root . "/var/cache/racket/compiled"))|' "$SOURCE_DIR/etc/config.rktd"
+# a second build on the same tree (--reuse-build) must not append the keys again
+grep -q compiled-file-system-cache-root "$SOURCE_DIR/etc/config.rktd" || sed -i 's|))$|) (default-scope . "installation") (compiled-file-cache-roots . (user system)) (compiled-file-system-cache-root . "/var/cache/racket/compiled"))|' "$SOURCE_DIR/etc/config.rktd"
 # /etc/racket is not under the install prefix, so the bundled self catalog
 # needs an absolute path here (the source tree ships a brew-layout relative one)
 sed -i 's|"../../share/racket/self-catalog"|"'"$PREFIX"'/share/racket/self-catalog"|' "$SOURCE_DIR/etc/config.rktd"
@@ -229,5 +252,8 @@ require_nonempty_file "$DEBIAN_DIR/postrm"
 require_nonempty_file "$DEBIAN_DIR/md5sums"
 mkdir -p "$ARTIFACT_DIR"
 dpkg-deb --root-owner-group --build "$STAGE_ROOT" "$ARTIFACT_DIR/$DEB_NAME"
+if [ "$REUSE_BUILD" = 0 ]; then
+  printf '%s\n' "$REUSE_SETTINGS" > "$REUSE_STAMP"
+fi
 "$REPO_ROOT/scripts/verify-deb.sh" --deb "$ARTIFACT_DIR/$DEB_NAME" --deb-system "$DEB_SYSTEM" --deb-release "$DEB_RELEASE" --deb-arch "$NORMALIZED_ARCH" --cache-mode "$CACHE_MODE"
 printf 'DEB package: %s\n' "$ARTIFACT_DIR/$DEB_NAME"

@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - rc
   workflow_dispatch:
 
 permissions:
@@ -15,142 +16,76 @@ permissions:
 
 jobs:
   build-deb:
-    name: build ${{ matrix.deb_system }} ${{ matrix.deb_arch }} ${{ matrix.cache_mode }}
+    name: build ${{ matrix.deb_system }} ${{ matrix.deb_arch }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - id: 'debian12-amd64-cached'
+          - id: 'debian12-amd64'
             deb_system: 'debian12'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'amd64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04'
             container: 'debian:12'
             jobs: 2
-            artifact_name: 'deb-debian12-amd64-cached'
+            artifact_cached: 'deb-debian12-amd64-cached'
+            artifact_postinstall: 'deb-debian12-amd64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'debian12-amd64-postinstall'
-            deb_system: 'debian12'
-            deb_release: '2'
-            deb_arch: 'amd64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04'
-            container: 'debian:12'
-            jobs: 2
-            artifact_name: 'deb-debian12-amd64-postinstall'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2404-amd64-cached'
+          - id: 'ubuntu2404-amd64'
             deb_system: 'ubuntu2404'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'amd64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04'
             container: 'ubuntu:24.04'
             jobs: 2
-            artifact_name: 'deb-ubuntu2404-amd64-cached'
+            artifact_cached: 'deb-ubuntu2404-amd64-cached'
+            artifact_postinstall: 'deb-ubuntu2404-amd64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2404-amd64-postinstall'
-            deb_system: 'ubuntu2404'
-            deb_release: '2'
-            deb_arch: 'amd64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04'
-            container: 'ubuntu:24.04'
-            jobs: 2
-            artifact_name: 'deb-ubuntu2404-amd64-postinstall'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2204-amd64-cached'
+          - id: 'ubuntu2204-amd64'
             deb_system: 'ubuntu2204'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'amd64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04'
             container: 'ubuntu:22.04'
             jobs: 2
-            artifact_name: 'deb-ubuntu2204-amd64-cached'
+            artifact_cached: 'deb-ubuntu2204-amd64-cached'
+            artifact_postinstall: 'deb-ubuntu2204-amd64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2204-amd64-postinstall'
-            deb_system: 'ubuntu2204'
-            deb_release: '2'
-            deb_arch: 'amd64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04'
-            container: 'ubuntu:22.04'
-            jobs: 2
-            artifact_name: 'deb-ubuntu2204-amd64-postinstall'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev libssl-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'debian12-arm64-cached'
+          - id: 'debian12-arm64'
             deb_system: 'debian12'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'arm64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04-arm'
             container: 'debian:12'
             jobs: 2
-            artifact_name: 'deb-debian12-arm64-cached'
+            artifact_cached: 'deb-debian12-arm64-cached'
+            artifact_postinstall: 'deb-debian12-arm64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'debian12-arm64-postinstall'
-            deb_system: 'debian12'
-            deb_release: '2'
-            deb_arch: 'arm64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04-arm'
-            container: 'debian:12'
-            jobs: 2
-            artifact_name: 'deb-debian12-arm64-postinstall'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2404-arm64-cached'
+          - id: 'ubuntu2404-arm64'
             deb_system: 'ubuntu2404'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'arm64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04-arm'
             container: 'ubuntu:24.04'
             jobs: 2
-            artifact_name: 'deb-ubuntu2404-arm64-cached'
+            artifact_cached: 'deb-ubuntu2404-arm64-cached'
+            artifact_postinstall: 'deb-ubuntu2404-arm64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2404-arm64-postinstall'
-            deb_system: 'ubuntu2404'
-            deb_release: '2'
-            deb_arch: 'arm64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04-arm'
-            container: 'ubuntu:24.04'
-            jobs: 2
-            artifact_name: 'deb-ubuntu2404-arm64-postinstall'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2204-arm64-cached'
+          - id: 'ubuntu2204-arm64'
             deb_system: 'ubuntu2204'
-            deb_release: '2'
+            deb_release: '1'
             deb_arch: 'arm64'
-            cache_mode: 'cached'
             package_name: 'racket9'
             runner: 'ubuntu-24.04-arm'
             container: 'ubuntu:22.04'
             jobs: 2
-            artifact_name: 'deb-ubuntu2204-arm64-cached'
-            setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
-          - id: 'ubuntu2204-arm64-postinstall'
-            deb_system: 'ubuntu2204'
-            deb_release: '2'
-            deb_arch: 'arm64'
-            cache_mode: 'postinstall'
-            package_name: 'racket9'
-            runner: 'ubuntu-24.04-arm'
-            container: 'ubuntu:22.04'
-            jobs: 2
-            artifact_name: 'deb-ubuntu2204-arm64-postinstall'
+            artifact_cached: 'deb-ubuntu2204-arm64-cached'
+            artifact_postinstall: 'deb-ubuntu2204-arm64-postinstall'
             setup_packages: 'build-essential ca-certificates coreutils curl dpkg-dev file findutils gcc grep gzip libedit-dev libffi-dev libsqlite3-dev make sed tar xz-utils zlib1g-dev'
     runs-on: ${{ matrix.runner }}
     container:
@@ -181,32 +116,47 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends $packages
 
-      - name: Build DEB
+      - name: Build DEB (cached)
         shell: bash
         run: |
           set -euo pipefail
           rm -rf "$GITHUB_WORKSPACE/artifacts" "$GITHUB_WORKSPACE/.build/${{ matrix.id }}"
           mkdir -p "$GITHUB_WORKSPACE/artifacts" "$GITHUB_WORKSPACE/.build"
           scripts/build-deb.sh \
-            --artifact-dir "$GITHUB_WORKSPACE/artifacts" \
+            --artifact-dir "$GITHUB_WORKSPACE/artifacts/cached" \
             --work-dir "$GITHUB_WORKSPACE/.build/${{ matrix.id }}" \
             --deb-system "${{ matrix.deb_system }}" \
             --deb-release "${{ matrix.deb_release }}" \
             --deb-arch "${{ matrix.deb_arch }}" \
-            --cache-mode "${{ matrix.cache_mode }}" \
             --prefix '/usr' \
-            --jobs "${{ matrix.jobs }}"
+            --jobs "${{ matrix.jobs }}" \
+            --cache-mode cached
 
-      - name: Install and uninstall smoke test
+      - name: Build DEB (postinstall, on the cached build tree)
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/build-deb.sh \
+            --artifact-dir "$GITHUB_WORKSPACE/artifacts/postinstall" \
+            --work-dir "$GITHUB_WORKSPACE/.build/${{ matrix.id }}" \
+            --deb-system "${{ matrix.deb_system }}" \
+            --deb-release "${{ matrix.deb_release }}" \
+            --deb-arch "${{ matrix.deb_arch }}" \
+            --prefix '/usr' \
+            --jobs "${{ matrix.jobs }}" \
+            --cache-mode postinstall \
+            --reuse-build
+
+      - name: Install and uninstall smoke test (cached)
         shell: bash
         env:
           DEBIAN_FRONTEND: noninteractive
           PACKAGE_NAME: ${{ matrix.package_name }}
-          PACKAGE_VERSION: '9.3.34'
+          PACKAGE_VERSION: '9.3.35'
         run: |
           set -euo pipefail
           smoke_step() { printf 'DEB smoke: %s\n' "$1"; }
-          mapfile -t deb_files < <(find "$GITHUB_WORKSPACE/artifacts" -maxdepth 1 -name '*.deb' -type f | sort)
+          mapfile -t deb_files < <(find "$GITHUB_WORKSPACE/artifacts/cached" -maxdepth 1 -name '*.deb' -type f | sort)
           if [ "${#deb_files[@]}" -ne 1 ]; then
             printf 'Expected exactly one DEB, got %s\n' "${#deb_files[@]}"
             printf '  %s\n' "${deb_files[@]}"
@@ -250,14 +200,75 @@ jobs:
           smoke_step 'system compiled cache removed after purge'
           [ ! -d /var/cache/racket/compiled ] || { echo 'system compiled cache remains after DEB purge'; find /var/cache/racket/compiled -maxdepth 5 -print; exit 1; }
 
-      - name: Upload DEB artifact
+      - name: Upload DEB artifact (cached)
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ matrix.artifact_name }}
-          path: artifacts/*.deb
+          name: ${{ matrix.artifact_cached }}
+          path: artifacts/cached/*.deb
+          if-no-files-found: error
+
+      - name: Install and uninstall smoke test (postinstall)
+        shell: bash
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          PACKAGE_NAME: ${{ matrix.package_name }}
+          PACKAGE_VERSION: '9.3.35'
+        run: |
+          set -euo pipefail
+          smoke_step() { printf 'DEB smoke: %s\n' "$1"; }
+          mapfile -t deb_files < <(find "$GITHUB_WORKSPACE/artifacts/postinstall" -maxdepth 1 -name '*.deb' -type f | sort)
+          if [ "${#deb_files[@]}" -ne 1 ]; then
+            printf 'Expected exactly one DEB, got %s\n' "${#deb_files[@]}"
+            printf '  %s\n' "${deb_files[@]}"
+            exit 1
+          fi
+          smoke_step 'apt install package'
+          apt-get install -y "${deb_files[0]}"
+          smoke_step 'dpkg package status'
+          dpkg -s "$PACKAGE_NAME" >/dev/null
+          smoke_step 'system compiled cache count'
+          cache_count=$(find /var/cache/racket/compiled -path '*/compiled/*.zo' 2>/dev/null | wc -l)
+          [ "$cache_count" -gt 0 ] || { echo 'system compiled cache is empty after DEB install'; exit 1; }
+          runtime_collects_cache="/var/cache/racket/compiled/usr/share/racket/collects"
+          runtime_pkgs_cache="/var/cache/racket/compiled/usr/share/racket/pkgs"
+          smoke_step 'runtime-keyed collects cache'
+          find "$runtime_collects_cache" -path '*/compiled/*.zo' -type f -print -quit 2>/dev/null | grep -q . \
+            || { echo "runtime-keyed collects cache is empty after DEB install: $runtime_collects_cache"; exit 1; }
+          smoke_step 'runtime-keyed package cache'
+          find "$runtime_pkgs_cache" -path '*/compiled/*.zo' -type f -print -quit 2>/dev/null | grep -q . \
+            || { echo "runtime-keyed package cache is empty after DEB install: $runtime_pkgs_cache"; exit 1; }
+          smoke_step 'racket version'
+          racket -e '(displayln (version))' | grep -F "$PACKAGE_VERSION"
+          smoke_step 'racket f-string'
+          racket -e '(displayln f"deb-ci-ok")' | grep -F 'deb-ci-ok'
+          smoke_step 'readline package'
+          racket -e '(require readline/readline) (displayln f"deb-readline-ok")' | grep -F 'deb-readline-ok'
+          smoke_step 'fresh HOME racket libraries'
+          empty_home=$(mktemp -d)
+          HOME="$empty_home" racket -e '(require racket/list racket/match racket/file) (displayln f"deb-empty-home-ok")' | grep -F 'deb-empty-home-ok'
+          rm -rf "$empty_home"
+          smoke_step 'raco package database'
+          raco pkg show --all >/tmp/raco-pkgs.txt
+          smoke_step 'apt purge package'
+          apt-get purge -y "$PACKAGE_NAME"
+          smoke_step 'dpkg package absent after purge'
+          if dpkg -s "$PACKAGE_NAME" >/dev/null 2>&1; then
+            echo "Package still installed after apt-get purge: $PACKAGE_NAME"
+            dpkg -s "$PACKAGE_NAME" || true
+            exit 1
+          fi
+          smoke_step 'system compiled cache removed after purge'
+          [ ! -d /var/cache/racket/compiled ] || { echo 'system compiled cache remains after DEB purge'; find /var/cache/racket/compiled -maxdepth 5 -print; exit 1; }
+
+      - name: Upload DEB artifact (postinstall)
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.artifact_postinstall }}
+          path: artifacts/postinstall/*.deb
           if-no-files-found: error
 
   publish-deb:
+    if: github.ref == 'refs/heads/main'
     needs: build-deb
     runs-on: ubuntu-24.04
     permissions:
@@ -276,11 +287,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: 'release-9.3.34'
-          RELEASE_NAME: 'Racket 9.3.34 DEB packages'
+          RELEASE_TAG: 'release-9.3.35'
+          RELEASE_NAME: 'Racket 9.3.35 DEB packages'
           CREATE_RELEASE: 'true'
           PACKAGE_NAME: 'racket9'
-          PACKAGE_VERSION: '9.3.34'
+          PACKAGE_VERSION: '9.3.35'
           EXPECTED_DEB_COUNT: 12
         run: |
           set -euo pipefail
