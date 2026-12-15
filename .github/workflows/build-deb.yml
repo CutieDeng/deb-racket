@@ -152,7 +152,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
           PACKAGE_NAME: ${{ matrix.package_name }}
-          PACKAGE_VERSION: '9.3.35'
+          PACKAGE_VERSION: '9.3.36'
         run: |
           set -euo pipefail
           smoke_step() { printf 'DEB smoke: %s\n' "$1"; }
@@ -212,7 +212,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
           PACKAGE_NAME: ${{ matrix.package_name }}
-          PACKAGE_VERSION: '9.3.35'
+          PACKAGE_VERSION: '9.3.36'
         run: |
           set -euo pipefail
           smoke_step() { printf 'DEB smoke: %s\n' "$1"; }
@@ -287,11 +287,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: 'release-9.3.35'
-          RELEASE_NAME: 'Racket 9.3.35 DEB packages'
+          RELEASE_TAG: 'release-9.3.36'
+          RELEASE_NAME: 'Racket 9.3.36 DEB packages'
           CREATE_RELEASE: 'true'
           PACKAGE_NAME: 'racket9'
-          PACKAGE_VERSION: '9.3.35'
+          PACKAGE_VERSION: '9.3.36'
           EXPECTED_DEB_COUNT: 12
         run: |
           set -euo pipefail
